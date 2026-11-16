@@ -40,16 +40,12 @@
     >
       <v-progress-circular indeterminate size="64" color="primary" />
     </v-overlay>
-
-    <!-- Authentication Modal -->
-    <LoginModal v-model:login-open="uiStore.isLoginModalOpen" />
   </v-app>
 </template>
 
 <script setup lang="ts">
 import { onMounted } from "vue";
 import AppHeader from "./components/layout/AppHeader/AppHeader.vue";
-import LoginModal from "./components/auth/LoginModal/LoginModal.vue";
 import { useUIStore } from "./stores/ui";
 import { useAuthStore } from "./stores/auth";
 import { useUploadStore } from "./stores/uploads";

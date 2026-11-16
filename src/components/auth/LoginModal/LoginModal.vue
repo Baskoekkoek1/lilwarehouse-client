@@ -32,11 +32,6 @@
           </v-window-item>
         </v-window>
       </v-card-text>
-
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn variant="text" @click="dialogVisible = false">Close</v-btn>
-      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
@@ -46,7 +41,9 @@ import { ref, computed, watch } from "vue";
 import { useAuthStore } from "../../../stores/auth";
 import LoginForm from "../LoginForm/LoginForm.vue";
 
-const props = defineProps<{ loginOpen: boolean }>();
+const props = withDefaults(defineProps<{ loginOpen?: boolean }>(), {
+  loginOpen: true,
+});
 const emit = defineEmits(["update:loginOpen"]);
 
 const authStore = useAuthStore();

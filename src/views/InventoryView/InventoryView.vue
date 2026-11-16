@@ -75,6 +75,7 @@ watch(
   async (newPath) => {
     const targetPath = typeof newPath === "string" ? newPath : "/";
     inventory.currentPath = targetPath;
+    inventory.clearFilesStream();
     await inventory.fetchCurrentDirectory();
   },
   { immediate: true },
@@ -82,7 +83,6 @@ watch(
 
 onMounted(() => {
   inventory.fetchFoldersDirectory();
-  inventory.clearFilesStream();
   uploadStore.initQueue();
 });
 </script>

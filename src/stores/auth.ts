@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { useInventoryStore } from "./inventory";
 import { useJobsStore } from "./jobs";
-import { useUIStore } from "./ui";
+import router from "../router"; // Adjust path to match your router file (e.g., "../router/routes")
 import apiClient from "../api/client";
 import axios from "axios";
 
@@ -86,25 +86,6 @@ export const useAuthStore = defineStore("auth", () => {
     }
   };
 
-  const fetchUserProfile = async (): Promise<void> => {
-    if (!token.value) return;
-
-    loading.value = true;
-    try {
-      const response = await apiClient.get("/me");
-      user.value = response.data.user;
-    } catch (err: unknown) {
-      console.error("Failed to fetch user profile:", err);
-
-      logout();
-
-      const uiStore = useUIStore();
-      uiStore.isLoginModalOpen = true;
-    } finally {
-      loading.value = false;
-    }
-  };
-
   const logout = () => {
     const inventory = useInventoryStore();
     const jobs = useJobsStore();
@@ -115,6 +96,32 @@ export const useAuthStore = defineStore("auth", () => {
 
     inventory.reset();
     jobs.reset();
+
+    const currentRoute = router.currentRoute.value;
+    if (currentRoute.name !== "Login") {
+      router.push({
+        name: "Login",
+        query:
+          currentRoute.fullPath !== "/"
+            ? { redirect: currentRoute.fullPath }
+            : undefined,
+      });
+    }
+  };
+
+  const fetchUserProfile = async (): Promise<void> => {
+    if (!token.value) return;
+
+    loading.value = true;
+    try {
+      const response = await apiClient.get("/me");
+      user.value = response.data.user;
+    } catch (err: unknown) {
+      console.error("Failed to fetch user profile:", err);
+      logout();
+    } finally {
+      loading.value = false;
+    }
   };
 
   const refreshToken = async (): Promise<string | null> => {
@@ -134,13 +141,9 @@ export const useAuthStore = defineStore("auth", () => {
           return data.token;
         }
         logout();
-        const uiStore = useUIStore();
-        uiStore.isLoginModalOpen = true;
         return null;
       } catch (err: unknown) {
         logout();
-        const uiStore = useUIStore();
-        uiStore.isLoginModalOpen = true;
         return null;
       } finally {
         refreshPromise = null;

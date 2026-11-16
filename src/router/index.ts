@@ -1,10 +1,16 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "../stores/auth";
-import { useUIStore } from "../stores/ui";
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    {
+      path: "/login",
+      name: "Login",
+      component: () => import("../components/auth/LoginModal/LoginModal.vue"),
+      props: { loginOpen: true },
+      meta: { public: true },
+    },
     {
       path: "/",
       name: "Inventory",
@@ -14,16 +20,18 @@ const router = createRouter({
   ],
 });
 
-// Navigation guard.
-router.beforeEach((to, _from, next) => {
+router.beforeEach((to) => {
   const auth = useAuthStore();
-  const ui = useUIStore();
 
   if (!to.meta.public && !auth.isAuthenticated) {
-    ui.isLoginModalOpen = true;
-    next(false);
-  } else {
-    next();
+    return {
+      name: "Login",
+      query: to.fullPath !== "/" ? { redirect: to.fullPath } : undefined,
+    };
+  }
+
+  if (to.name === "Login" && auth.isAuthenticated) {
+    return { path: "/" };
   }
 });
 

@@ -39,12 +39,14 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../../../stores/auth";
-import { useRouter } from "vue-router";
+import { getSafeRedirect } from "@/utils/navigation";
 
 const emit = defineEmits(["success"]);
-const authStore = useAuthStore();
+const route = useRoute();
 const router = useRouter();
+const authStore = useAuthStore();
 
 const isFormValid = ref(false);
 const showPassword = ref(false);
@@ -55,7 +57,8 @@ async function handleLogin() {
   const success = await authStore.login(username.value, password.value);
   if (success) {
     emit("success");
-    router.push("/inventory");
+    const redirectPath = getSafeRedirect(route.query.redirect);
+    await router.push(redirectPath);
   }
 }
 </script>
