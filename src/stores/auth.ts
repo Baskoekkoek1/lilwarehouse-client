@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { useInventoryStore } from "./inventory";
 import { useJobsStore } from "./jobs";
-import router from "../router"; // Adjust path to match your router file (e.g., "../router/routes")
+import router from "../router";
 import apiClient from "../api/client";
 import axios from "axios";
 
@@ -86,26 +86,36 @@ export const useAuthStore = defineStore("auth", () => {
     }
   };
 
-  const logout = () => {
-    const inventory = useInventoryStore();
-    const jobs = useJobsStore();
+  const logout = async (): Promise<void> => {
+    try {
+      const baseUrl = (
+        import.meta.env.VITE_API_URL || "http://localhost:3000"
+      ).replace(/\/+$/, "");
 
-    token.value = null;
-    user.value = null;
-    localStorage.removeItem("lil_token");
+      await axios.post(`${baseUrl}/auth/logout`, {}, { withCredentials: true });
+    } catch {
+      // Ignore network/401 errors so local logout always completes
+    } finally {
+      const inventory = useInventoryStore();
+      const jobs = useJobsStore();
 
-    inventory.reset();
-    jobs.reset();
+      token.value = null;
+      user.value = null;
+      localStorage.removeItem("lil_token");
 
-    const currentRoute = router.currentRoute.value;
-    if (currentRoute.name !== "Login") {
-      router.push({
-        name: "Login",
-        query:
-          currentRoute.fullPath !== "/"
-            ? { redirect: currentRoute.fullPath }
-            : undefined,
-      });
+      inventory.reset();
+      jobs.reset();
+
+      const currentRoute = router.currentRoute.value;
+      if (currentRoute.name !== "Login") {
+        router.push({
+          name: "Login",
+          query:
+            currentRoute.fullPath !== "/"
+              ? { redirect: currentRoute.fullPath }
+              : undefined,
+        });
+      }
     }
   };
 
