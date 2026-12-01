@@ -29,7 +29,6 @@ export function useInventoryJobs() {
 
   const getFolderJobStatus = (fileName: string): string => {
     const thisJob = getJob(fileName);
-    console.log("status", thisJob?.status);
     return thisJob ? thisJob.status : "IDLE";
   };
 
